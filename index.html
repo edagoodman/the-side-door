@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Side Door — A game about finding work the real way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0D0D0D;
+    --surface: #141414;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #F0EDE8;
+    --muted: #888;
+    --hint: #555;
+    --red: #E63030;
+    --blue: #4A7FA5;
+    --green: #2D7A4F;
+    --blue-bg: rgba(74,127,165,0.1);
+    --green-bg: rgba(45,122,79,0.1);
+    --green-border: rgba(45,122,79,0.4);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  #header {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+  }
+
+  .header-title-small {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .header-title-main {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .connections-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--hint);
+    text-align: right;
+    margin-bottom: 2px;
+  }
+
+  #conn {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+    line-height: 1;
+  }
+
+  #app {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 24px 100px;
+  }
+
+  #scene {
+    animation: fadein 0.35s ease;
+  }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chapter-label {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .scene-title {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  .scene-text {
+    font-size: 17px;
+    line-height: 1.75;
+    color: #C0BAB2;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    border-left: 4px solid var(--blue);
+    background: var(--blue-bg);
+    padding: 18px 22px;
+    margin: 28px 0;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .stat-number {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .choice-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 16px 20px;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.5;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    border-radius: 6px;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--blue);
+    background: var(--surface2);
+  }
+
+  .choice-btn .arrow {
+    color: var(--blue);
+    font-weight: 700;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .ending-box {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    margin: 28px 0;
+  }
+
+  .ending-icon {
+    font-size: 40px;
+    color: var(--green);
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .ending-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 6px;
+  }
+
+  .ending-sub {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .restart-btn {
+    width: 100%;
+    background: var(--red);
+    border: none;
+    color: #fff;
+    padding: 18px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s;
+  }
+
+  .restart-btn:hover { opacity: 0.88; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 36px 0;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--hint);
+    margin-top: 48px;
+    line-height: 1.6;
+  }
+
+  .footer a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .footer a:hover { color: var(--text); }
+
+  @media (max-width: 480px) {
+    #app { padding: 28px 16px 80px; }
+    #header { padding: 14px 16px; }
+    .scene-title { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <div class="header-title-small">The Side Door</div>
+    <div class="header-title-main">A game about finding work the real way</div>
+  </div>
+  <div>
+    <div class="connections-label">Connections</div>
+    <div id="conn">0</div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="scene"></div>
+  <hr class="divider">
+  <div class="footer">
+    Based on real UK data. Up to 80% of jobs are never publicly advertised.<br>
+    Inspired by <a href="https://www.gov.uk/government/publications/young-people-and-work-interim-report" target="_blank">the Milburn Report (2026)</a> and research by the <a href="https://www.suttontrust.com" target="_blank">Sutton Trust</a>.<br><br>
+    Share this game if you know a young person who needs it.<br><br>
+    Made by <a href="https://www.linkedin.com/in/edagoodman/" target="_blank">Ed Goodman</a> &nbsp;·&nbsp;
+    <a href="https://www.tiktok.com/@edagoodman" target="_blank">TikTok</a> &nbsp;·&nbsp;
+    <a href="https://www.linkedin.com/in/edagoodman/" target="_blank">LinkedIn</a>
+  </div>
+</div>
+
+<script>
+const S={
+  start:{chapter:"Chapter 1",title:"The starting line",text:["You're 20. Three months since you left college.","Your phone shows 47 jobs you've bookmarked. Your inbox shows zero replies.","Today feels different. Today you're actually going to do something about it."],stat:null,choices:[{text:"Open the job boards. Start applying.",next:"portal1"},{text:"Text a few people. See what's out there.",next:"network"}]},
+
+  portal1:{chapter:"The portal",title:"Submit. Wait. Repeat.",text:["You spend the morning on three different job sites.","You tailor your CV. You write a cover letter. You hit submit on eight applications.","The confirmation emails arrive instantly. Then... nothing."],stat:{n:"70%",t:"of large UK employers screen CVs with software before a human reads a single word. Your application may never have been seen."},choices:[{text:"Keep applying. More applications means more chances.",next:"portal2"},{text:"Something feels off about this. Try a different approach.",next:"network"}]},
+
+  portal2:{chapter:"The portal",title:"Two weeks later",text:["Fourteen applications. Two automated rejections. Twelve silences.","One email starts with 'After careful consideration...' You don't read the rest.","You refresh your inbox again."],stat:{n:"88%",t:"of employers believe their own screening software rejects great candidates. They built a broken system — and they know it."},choices:[{text:"Keep going. There has to be a response eventually.",next:"portal3"},{text:"This isn't working. Find another way.",next:"network"}]},
+
+  portal3:{chapter:"The portal",title:"Month two",text:["Thirty-one applications. Four rejections. The rest: silence.","You're not the problem. The system is.","It's time to find another way in."],stat:{n:"80%",t:"of UK jobs are never publicly advertised. You've been fishing in a near-empty pond. The network is where most jobs actually live."},choices:[{text:"Find the side door.",next:"network"}]},
+
+  network:{chapter:"Chapter 2",title:"The side door",text:["You start asking around. Talking to people.","Three options come up this week.","Where do you start?"],stat:null,choices:[{text:"A local volunteering fair this Saturday.",next:"vol1"},{text:"An industry meetup at a coffee shop on Thursday.",next:"meet1"},{text:"Spend an evening building your LinkedIn profile.",next:"li1"}]},
+
+  vol1:{chapter:"The volunteering route",title:"Saturday morning",text:["You sign up to help at a local food bank.","You're sorting donations alongside a woman called Sarah.","She mentions she works in logistics for a local distributor."],stat:null,choices:[{text:"Ask her about her career and how she got into it.",next:"vol2",add:true},{text:"Keep focused on the work. Don't want to seem pushy.",next:"volshy"}]},
+
+  volshy:{chapter:"The volunteering route",title:"A missed moment",text:["You work hard all morning. Sarah leaves without you exchanging details.","You made a difference today. But you didn't make a connection.","You're back next week. This time, you introduce yourself properly."],stat:null,choices:[{text:"Start a proper conversation.",next:"vol2",add:true}]},
+
+  vol2:{chapter:"The volunteering route",title:"The conversation",text:["Sarah lights up. She fell into logistics by accident — a temp role through a friend.","'We're actually looking for someone reliable for a trial shift,' she says.","'Nothing posted yet. We prefer to find people this way.'"],stat:{n:"80%",t:"of UK jobs are never publicly advertised. This one never appeared on a job board."},choices:[{text:"Ask for the details immediately.",next:"volwin"},{text:"Say you're interested but want to think about it.",next:"volhes"}]},
+
+  volhes:{chapter:"The volunteering route",title:"Too slow",text:["You follow up three days later.","Sarah replies: 'So sorry — we filled it yesterday. Someone asked on the day.'","But she adds: 'Happy to keep you in mind. Connect with me on LinkedIn?'"],stat:null,choices:[{text:"Connect and stay in touch.",next:"voldelayed",add:true}]},
+
+  volwin:{chapter:"The side door opens",title:"The trial shift",text:["The trial shift is a week later. You show up ten minutes early.","By lunchtime, the manager has introduced you to the wider team.","By Friday, they offer you a part-time role. With room to grow."],stat:null,choices:[{text:"Accept the offer.",next:"endvol"}]},
+
+  voldelayed:{chapter:"The long game",title:"Three weeks later",text:["Sarah messages you. Another trial shift has come up.","This time you say yes immediately.","The trial leads to an offer. A proper one."],stat:null,choices:[{text:"Accept the offer.",next:"endvol"}]},
+
+  meet1:{chapter:"The industry meetup",title:"Thursday evening",text:["The coffee shop is busier than you expected.","A mix of people — some in suits, some in hoodies.","One person is standing alone near the window, looking at their phone."],stat:null,choices:[{text:"Walk over and introduce yourself.",next:"meet2",add:true},{text:"Get a drink first. Work up to it.",next:"meetshy"}]},
+
+  meetshy:{chapter:"The industry meetup",title:"Almost",text:["By the time you have your drink, the person by the window is deep in conversation.","You listen to a talk. It's good. But you leave without speaking to anyone.","Next month's meetup is already in your calendar."],stat:null,choices:[{text:"Go back next month. Walk straight up to someone.",next:"meet2",add:true}]},
+
+  meet2:{chapter:"The industry meetup",title:"The connection",text:["His name is Marcus. He runs a small digital agency.","You talk for twenty minutes about where the industry is heading.","'We take on work experience people,' he says. 'Message me on LinkedIn if you're interested.'"],stat:null,choices:[{text:"Follow up with Marcus the next morning.",next:"meetwin"},{text:"Wait and see if he reaches out first.",next:"meethes"}]},
+
+  meethes:{chapter:"The industry meetup",title:"The wait",text:["A week passes. No message from Marcus.","He's not ignoring you — he's just busy.","The connection is still there. Use it."],stat:null,choices:[{text:"Send Marcus a message on LinkedIn.",next:"meetwin",add:true}]},
+
+  meetwin:{chapter:"The side door opens",title:"Two weeks of work experience",text:["You're doing real work. Sitting in on client calls. Learning fast.","Marcus introduces you as 'part of the team.'","On your last day, he asks if you'd consider staying on properly."],stat:null,choices:[{text:"Say yes.",next:"endmeet"}]},
+
+  li1:{chapter:"The LinkedIn route",title:"Tuesday evening",text:["You spend two hours on your LinkedIn profile.","Proper photo. Skills listed. A short summary that sounds like you.","Three days later, a recruiter messages you about a junior role."],stat:{n:"91%",t:"of UK employers use social media to recruit — and 96% of those use LinkedIn. A complete profile means recruiters can find you."},choices:[{text:"Reply immediately.",next:"li2",add:true},{text:"Think about it for a couple of days.",next:"lislow"}]},
+
+  lislow:{chapter:"The LinkedIn route",title:"Too slow",text:["You reply two days later.","The recruiter responds: 'So sorry — we've already moved forward with another candidate.'","Top candidates are on the market for an average of 10 days. Speed matters."],stat:{n:"10",t:"days. That's how long top candidates are typically available before they're snapped up. When a recruiter reaches out, move fast."},choices:[{text:"Reply to the next message the moment it arrives.",next:"li2",add:true}]},
+
+  li2:{chapter:"The LinkedIn route",title:"The video interview",text:["It's a video interview. Your laptop is propped on a stack of books.","One tip that changes everything: look at the camera, not the screen.","You answer each question with a specific example. Short and clear."],stat:null,choices:[{text:"Give it everything you've got.",next:"liwin"}]},
+
+  liwin:{chapter:"The side door opens",title:"The call",text:["The recruiter calls two days later.","'They loved you. The offer is on its way.'","The job was never posted publicly. The recruiter found you because your profile was complete."],stat:null,choices:[{text:"Accept the offer.",next:"endli"}]},
+
+  endvol:{chapter:"You did it.",title:"The side door was real",text:["A conversation at a volunteering fair. A trial shift. A job offer.","It never appeared on a job board. It never went through a portal.","You found the side door."],stat:{n:"80%",t:"of UK jobs are never publicly advertised. The network is where jobs live. Now you know how to use it."},ending:true},
+
+  endmeet:{chapter:"You did it.",title:"The side door was real",text:["A coffee shop. A twenty-minute conversation. Two weeks of work experience. A job.","None of it came through a portal.","You found the side door."],stat:{n:"80%",t:"of UK jobs are never publicly advertised. The network is where jobs live. Now you know how to use it."},ending:true},
+
+  endli:{chapter:"You did it.",title:"The side door was real",text:["A completed profile. A recruiter who found you. A video call. A job offer.","You didn't apply. You were found.","You found the side door."],stat:{n:"91%",t:"of UK employers use social media to recruit. Be where they're looking — and make it easy for them to find you."},ending:true}
+};
+
+let conn=0;
+
+function go(next,add){
+  if(add) conn++;
+  paint(next);
+}
+
+function restart(){
+  conn=0;
+  paint('start');
+}
+
+function paint(id){
+  const sc=S[id];
+  document.getElementById('conn').textContent=conn;
+  let h='';
+
+  h+=`<div class="chapter-label">${sc.chapter}</div>`;
+  h+=`<div class="scene-title">${sc.title}</div>`;
+  sc.text.forEach(t=>{ h+=`<p class="scene-text">${t}</p>`; });
+
+  if(sc.stat){
+    h+=`<div class="stat-box"><div class="stat-number">${sc.stat.n}</div><div class="stat-text">${sc.stat.t}</div></div>`;
+  }
+
+  if(sc.ending){
+    h+=`<div class="ending-box">`;
+    h+=`<i class="ti ti-door-enter ending-icon" aria-hidden="true"></i>`;
+    h+=`<div class="ending-label">Side door found</div>`;
+    h+=`<div class="ending-sub">${conn} connection${conn!==1?'s':''} made along the way</div>`;
+    h+=`</div>`;
+    h+=`<button class="restart-btn" onclick="restart()">Play again — try a different route &nbsp;<i class="ti ti-refresh" aria-hidden="true"></i></button>`;
+  } else {
+    h+=`<div class="choices">`;
+    sc.choices.forEach(ch=>{
+      h+=`<button class="choice-btn" onclick="go('${ch.next}',${ch.add?'true':'false'})"><span class="arrow"><i class="ti ti-arrow-right" aria-hidden="true"></i></span><span>${ch.text}</span></button>`;
+    });
+    h+=`</div>`;
+  }
+
+  const el=document.getElementById('scene');
+  el.innerHTML=h;
+  el.style.animation='none';
+  el.offsetHeight;
+  el.style.animation='fadein 0.35s ease';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+paint('start');
+</script>
+</body>
+</html>
